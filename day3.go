@@ -23,8 +23,8 @@ func main() {
 				}
 				for l := 1; l < len(field)-i; l++ {
 					if field[i+l][j+k] == "#" {
-						corner3 := []int{(i+l)+k, (j+k)-l} //i,j  i+l,j+k  (i+l)-k, j+k+l
-						corner4 := []int{i+k, j-l}
+						corner3 := []int{(i + l) + k, (j + k) - l}
+						corner4 := []int{i + k, j - l}
 						if check(field, corner3[0], corner3[1]) && check(field, corner4[0], corner4[1]) {
 							sum2 += 1
 						}
@@ -43,7 +43,7 @@ func main() {
 	fmt.Println(sum, sum2)
 }
 
-func check(field [][]string, i,j int) bool {
+func check(field [][]string, i, j int) bool {
 	if i < 0 || j < 0 {
 		return false
 	}
@@ -52,4 +52,3 @@ func check(field [][]string, i,j int) bool {
 	}
 	return field[i][j] == "#"
 }
-
