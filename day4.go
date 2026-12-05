@@ -7,18 +7,16 @@ import (
 )
 
 func main() {
-	lines := make([][]string, 0)
+	lines := make([][]string, 0, 4096)
 	var build strings.Builder
 	Reader(func(s string) {
 		lines = append(lines, strings.Split(s, ""))
 		build.WriteString(s)
 	})
 	long := build.String()
-	list := make([]int, 0)
 	sum := 0
 	for _, print := range lines {
 		length := checkAllMatch(print)
-		list = append(list, length)
 		sum += length
 	}
 	longResult := checkAllMatch(strings.Split(long, ""))
@@ -28,7 +26,7 @@ func main() {
 func checkAllMatch(s []string) int {
 	for i := range s {
 		currLen := i + 1
-		chunks := make([][]string, 0)
+		chunks := make([][]string, 0, 4096)
 		for chunk := range slices.Chunk(s, currLen) {
 			chunks = append(chunks, chunk)
 		}
