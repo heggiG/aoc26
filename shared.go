@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"strconv"
 )
 
 func Reader(f func(string)) {
@@ -19,18 +20,34 @@ type Number interface {
 	int | int32 | int64 | float32 | float64
 }
 
-type Vec2i[T Number] struct {
-	x, y T
+type Vec2i struct {
+	x, y int
 }
 
-func (v Vec2i[T]) length() float64 {
+func (v Vec2i) length() float64 {
 	return math.Sqrt(float64(v.x*v.x + v.y*v.y))
 }
 
-func (v Vec2i[T]) add(u Vec2i[T]) Vec2i[T] {
-	return Vec2i[T]{v.x + u.x, v.y + u.y}
+func (v Vec2i) add(u Vec2i) Vec2i {
+	return Vec2i{v.x + u.x, v.y + u.y}
 }
 
-type Mat2[T Number] struct {
-	l, r Vec2i[T]
+func (v Vec2i) sub(u Vec2i) Vec2i {
+	return Vec2i{v.x - u.x, v.y - u.y}
+}
+
+func (v Vec2i) half() Vec2i {
+	return Vec2i{v.x / 2, v.y / 2}
+}
+
+func (v Vec2i) print() string {
+	return strconv.Itoa(v.x) + "," + strconv.Itoa(v.y)
+}
+
+func (v Vec2i) invert() Vec2i {
+	return Vec2i{-v.x, -v.y}
+}
+
+type Mat2i struct {
+	l, r Vec2i
 }
