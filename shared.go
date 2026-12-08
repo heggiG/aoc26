@@ -51,3 +51,10 @@ func (v Vec2i) invert() Vec2i {
 type Mat2i struct {
 	l, r Vec2i
 }
+
+func ReverseString(s string) (result string) {
+	for _, v := range s {
+		result = string(v) + result
+	}
+	return result
+}
