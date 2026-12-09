@@ -2,53 +2,37 @@ package main
 
 import (
 	"fmt"
-	"strings"
 )
 
 func main() {
-	field := make([][]string, 0)
+	field2 := make(map[Vec2i]bool)
+	h := 0
 	Reader(func(s string) {
-		field = append(field, strings.Split(s, ""))
+		for i, v := range []rune(s) {
+			if v == '#' {
+				field2[Vec2i{h, i}] = true
+			}
+		}
+		h++
 	})
 	sum := 0
 	sum2 := 0
-	for i, line := range field {
-		for j, char := range line {
-			if char != "#" {
+	for k, _ := range field2 {
+		for k2, _ := range field2 {
+			if k2.x < k.x || k2.y <= k.y {
 				continue
 			}
-			for k := 1; k < (len(line))-j; k++ {
-				if i+k >= len(field) {
-					continue
+			diff := k2.sub(k)
+			diffRotated := Vec2i{diff.y, -diff.x}
+			_, point3 := field2[k2.add(diffRotated)]
+			_, point4 := field2[k.add(diffRotated)]
+			if point3 && point4 {
+				if diff.x == 0 {
+					sum++
 				}
-				for l := 1; l < len(field)-i; l++ {
-					if field[i+l][j+k] == "#" {
-						corner3 := []int{(i + l) + k, (j + k) - l}
-						corner4 := []int{i + k, j - l}
-						if check(field, corner3[0], corner3[1]) && check(field, corner4[0], corner4[1]) {
-							sum2 += 1
-						}
-					}
-				}
-				if line[j+k] == "#" {
-					if check(field, i+k, j) && check(field, i+k, j+k) {
-						sum += 1
-						sum2 += 1
-					}
-				}
+				sum2++
 			}
 		}
 	}
-
 	fmt.Println(sum, sum2)
-}
-
-func check(field [][]string, i, j int) bool {
-	if i < 0 || j < 0 {
-		return false
-	}
-	if i >= len(field) || j >= len(field[0]) {
-		return false
-	}
-	return field[i][j] == "#"
 }
