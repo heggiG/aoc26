@@ -30,7 +30,6 @@ func runeToTile(r rune) tile {
 }
 
 type Vec2i = shared.Vec2i
-type direction shared.Vec2i
 
 var up = Vec2i{X: 0, Y: 1}
 var right = Vec2i{X: 1, Y: 0}
@@ -40,7 +39,7 @@ var left = Vec2i{X: -1, Y: 0}
 var directions = [4]Vec2i{up, right, down, left}
 
 type TreeNode struct {
-	pos    shared.Vec2i
+	pos    Vec2i
 	val    tile
 	parent *TreeNode
 	next   []*TreeNode
@@ -78,7 +77,15 @@ func main() {
 			trees[i][j] = *buildTree(robot, &grids[i])
 		}
 	}
-	fmt.Println(trees)
+	product := 1
+	for _, region := range trees {
+		sum := 0
+		for _, field := range region {
+			sum += bfs(&field)
+		}
+		product *= sum
+	}
+	fmt.Println(product)
 }
 
 func buildTree(root Vec2i, field *[][]rune) *TreeNode {
@@ -107,4 +114,26 @@ func buildTree(root Vec2i, field *[][]rune) *TreeNode {
 		}
 	}
 	return rootNode
+}
+
+type bfsNode struct {
+	visited bool
+	length  int
+	node    *TreeNode
+}
+
+func bfs(root *TreeNode) (length int) {
+	queue := make([]bfsNode, 0, 8)
+	bfsRoot := bfsNode{true, 0, root}
+	queue = append(queue, bfsRoot)
+	for len(queue) != 0 {
+		v, _ := shared.PopFront(&queue)
+		if (*v.node).val == shelter {
+			return v.length
+		}
+		for _, node := range (*v.node).next {
+			queue = append(queue, bfsNode{true, v.length + 1, node})
+		}
+	}
+	return -1
 }
