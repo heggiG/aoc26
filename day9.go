@@ -36,7 +36,7 @@ func main() {
 		}
 	})
 
-	fmt.Println("Teil 1:", totalCost(fillPossible(lines)))
+	part1 := totalCost(fillPossible(lines))
 
 	s, ok := newSolver(lines)
 	if !ok || !s.solve() {
@@ -44,7 +44,7 @@ func main() {
 		return
 	}
 	board := s.board()
-	fmt.Println("Teil 2:", totalCost(board))
+	fmt.Println(part1, totalCost(board))
 	// if err := writeBoard(board, "day9_result.txt"); err != nil {
 	// 	fmt.Println("Fehler beim Schreiben:", err)
 	// }

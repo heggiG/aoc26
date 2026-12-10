@@ -73,7 +73,7 @@ func main() {
 	for k, _ := range lights {
 		part1 = k
 	}
-	fmt.Printf("%d %d,%d", part1, res.x, res.y)
+	fmt.Printf("%d %d,%d\n", part1, res.x, res.y)
 }
 
 func embedGrid(adj map[int]map[int]int, start int) map[int]pt {
