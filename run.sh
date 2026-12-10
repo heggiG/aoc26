@@ -1,9 +1,10 @@
 #!/bin/sh
-# Runs or builds an AoC day.
+# Runs or builds an AoC day. Each day is its own Go module in day<n>/,
+# all modules (incl. shared/) are tied together by go.work.
 #
-#   ./run.sh 7       -> cat inputs/day7.txt | go run day7.go shared.go
-#   ./run.sh 7 -b    -> GOOS=linux GOARCH=amd64 go build -o day7 day7.go shared.go
-#   ./run.sh -b 7    -> same as above
+#   ./run.sh 7       -> go run ./day7 < day7/day7.txt
+#   ./run.sh 7 -t    -> go run ./day7 < day7/test7.txt (or inputs/test7.txt)
+#   ./run.sh 7 -b    -> GOOS=linux GOARCH=amd64 go build -o day7/day7 ./day7
 set -eu
 cd "$(dirname "$0")"
 
@@ -19,6 +20,7 @@ for arg in "$@"; do
 	case "$arg" in
 		-b) BUILD=1 ;;
 		-t) TEST=1 ;;
+		-bt|-tb) BUILD=1; TEST=1 ;;
 		-*) usage ;;
 		*)  DAY=$arg ;;
 	esac
@@ -28,13 +30,26 @@ case "$DAY" in
 	''|*[!0-9]*) usage ;;
 esac
 
-FILE="day$DAY.txt"
-if [ "$TEST" -eq 1 ]; then
-    FILE="test$DAY.txt"
-fi
+DIR="day$DAY"
+[ -d "$DIR" ] || { echo "No directory $DIR" >&2; exit 1; }
 
 if [ "$BUILD" -eq 1 ]; then
-	GOOS=linux GOARCH=amd64 go build -o "day$DAY" "day$DAY.go" shared.go
-else
-	cat "inputs/$FILE" | go run "day$DAY.go" shared.go
+	GOOS=linux GOARCH=amd64 go build -o "$DIR/day$DAY" "./$DIR"
+	echo "built $DIR/day$DAY"
+	exit 0
 fi
+
+NAME="day$DAY.txt"
+[ "$TEST" -eq 1 ] && NAME="test$DAY.txt"
+
+# Input liegt im Tagesordner, alternativ in inputs/
+INPUT=""
+for f in "$DIR/$NAME" "inputs/$NAME"; do
+	[ -f "$f" ] && { INPUT="$f"; break; }
+done
+[ -n "$INPUT" ] || { echo "No input $DIR/$NAME or inputs/$NAME" >&2; exit 1; }
+
+# Programm im Tagesordner ausführen, damit relative Pfade (z.B. Output-Dateien) dort landen
+INPUT_ABS="$(pwd)/$INPUT"
+cd "$DIR"
+go run . < "$INPUT_ABS"
