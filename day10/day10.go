@@ -2,23 +2,42 @@ package main
 
 import (
 	"aoc26/shared"
+	"fmt"
 	"strings"
 )
 
 type tile int
 
 const (
-	start tile = iota
-	free
-	end
+	robot tile = iota
+	path
+	shelter
+	crystal
 )
 
+func runeToTile(r rune) tile {
+	switch r {
+	case '.':
+		return path
+	case '@':
+		return robot
+	case 'S':
+		return shelter
+	case '#':
+		return crystal
+	}
+	panic("Cannot turn symbol into tile")
+}
+
+type Vec2i = shared.Vec2i
 type direction shared.Vec2i
 
-var up = shared.Vec2i{0, 1}
-var right = shared.Vec2i{1, 0}
-var down = shared.Vec2i{0, -1}
-var left = shared.Vec2i{-1, 0}
+var up = Vec2i{X: 0, Y: 1}
+var right = Vec2i{X: 1, Y: 0}
+var down = Vec2i{X: 0, Y: -1}
+var left = Vec2i{X: -1, Y: 0}
+
+var directions = [4]Vec2i{up, right, down, left}
 
 type TreeNode struct {
 	pos    shared.Vec2i
@@ -28,8 +47,8 @@ type TreeNode struct {
 }
 
 func main() {
-	grids := make([][]string, 0, 8)
-	starts := make([][]shared.Vec2i, 0, 4)
+	grids := make([][][]rune, 0, 8)
+	allRobots := make([][]Vec2i, 0, 4)
 	trees := make([][]TreeNode, 0, 4)
 	nGrid := 0
 	h := 0
@@ -37,32 +56,55 @@ func main() {
 		if strings.TrimSpace(s) == "" {
 			h = 0
 			nGrid++
+			return
 		}
 		if len(grids) <= nGrid {
-			grids = append(grids, make([]string, 0, 8))
-			starts = append(starts, make([]shared.Vec2i, 0, 4))
+			grids = append(grids, make([][]rune, 0, 8))
+			allRobots = append(allRobots, make([]Vec2i, 0, 4))
 		}
-		grids[nGrid] = append(grids[nGrid], s)
+		grids[nGrid] = append(grids[nGrid], []rune(s))
 		for w, char := range s {
 			if char == '@' {
-				starts[nGrid] = append(starts[nGrid], shared.Vec2i{w, h})
+				allRobots[nGrid] = append(allRobots[nGrid], Vec2i{X: w, Y: h})
 			}
 		}
 		h++
 	})
-}
-
-func buildTree(root shared.Vec2i) {
-	rootNode := TreeNode{root, start, nil, make([]*TreeNode, 0)}
-	seen := map[shared.Vec2i]bool{root: true}
-}
-
-func pop[T any](arr *[]T) (val T, empty bool) {
-	empty = true
-	if len(*arr) > 0 {
-		val = (*arr)[0]
-		*arr = (*arr)[1:]
-		empty = false
+	for i, robots := range allRobots {
+		if len(trees) <= i {
+			trees = append(trees, make([]TreeNode, len(robots)))
+		}
+		for j, robot := range robots {
+			trees[i][j] = *buildTree(robot, &grids[i])
+		}
 	}
-	return val, empty
+	fmt.Println(trees)
+}
+
+func buildTree(root Vec2i, field *[][]rune) *TreeNode {
+	rootNode := &TreeNode{root, robot, nil, make([]*TreeNode, 0)}
+	seen := map[Vec2i]bool{root: true}
+	queue := []*TreeNode{rootNode}
+	for len(queue) != 0 {
+		curr, _ := shared.PopFront(&queue)
+		for _, dir := range directions {
+			newPos := curr.pos.Add(dir)
+			val, outside := shared.AccessSafely(field, newPos)
+			if outside {
+				continue
+			}
+			_, already := seen[newPos]
+			if already {
+				continue
+			}
+			if val == '#' {
+				continue
+			}
+			seen[newPos] = true
+			child := &TreeNode{newPos, runeToTile(val), curr, make([]*TreeNode, 0)}
+			curr.next = append(curr.next, child)
+			queue = append(queue, child)
+		}
+	}
+	return rootNode
 }
