@@ -6,6 +6,21 @@ import (
 	"os"
 )
 
+type Stack[T any] = []T
+
+func Push[T any](val T, s *Stack[T]) {
+	*s = append(*s, val)
+}
+
+func Pop[T any](s *Stack[T]) (val T, empty bool) {
+	if length := len(*s); length > 0 {
+		val = (*s)[length-1]
+		*s = (*s)[:length-1]
+		return val, false
+	}
+	return val, true
+}
+
 func Reader(f func(string)) {
 	input := bufio.NewScanner(os.Stdin)
 	fmt.Println("GO!")
