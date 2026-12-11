@@ -25,9 +25,14 @@ type instruction struct {
 	condition *condition
 }
 
+type valRange struct {
+	low, high int64
+}
+
 func main() {
 	arr := make([]instruction, 0, 256)
 	stack := make(shared.Stack[instruction], 0, 256)
+	startingRange := valRange{}
 	var acc int64 = 2026
 	reg := regexp.MustCompile(
 		`acc = ((acc \+ (?P<val>[-]?\d+))|((?P<val2>[-]?\d+) - acc))( if acc (?P<greater>[<>]) (?P<greaterVal>[-]?\d+))?`)
