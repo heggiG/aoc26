@@ -36,5 +36,10 @@ instead. The program runs inside its day folder.
 The `-b` flag can be used to build a binary of the given day (to `linux/amd64`),
 written to `day<n>/day<n>`.
 
+On Windows, use `.\run.ps1 <n>` with the same options (`-t`, `-b`). If script
+execution is blocked, run it once via
+`powershell -ExecutionPolicy Bypass -File .\run.ps1 <n>` or allow local scripts
+with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
 Without the script: `go run ./day7 < day7/day7.txt`, `go build ./...` does not
 work across modules – use `go build ./day7` per module or `go vet ./day7/...`.
