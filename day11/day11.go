@@ -35,7 +35,6 @@ type valRange struct {
 
 func main() {
 	arr := make([]instruction, 0, 256)
-	stack := make(shared.Stack[instruction], 0, 256)
 	startingRange := valRange{-inf, inf, 1}
 	ranges := []*valRange{&startingRange}
 	var acc int64 = 2026
@@ -73,7 +72,6 @@ func main() {
 			inst.condition = &condit
 		}
 		arr = append(arr, inst)
-		shared.Push(inst, &stack)
 	})
 	for _, current := range arr {
 		if current.condition != nil {
